@@ -1,5 +1,5 @@
+import { CategoryChatOutline } from '@admiral-ds/icons';
 import { FloatingButton } from '@admiral-ds/react-ui';
-import { MessageOutlined } from '@ant-design/icons';
 import { AssistantRuntimeProvider } from '@assistant-ui/react';
 import { renderSpecConfig, useChatSession } from '../../../features/chat-session';
 import { useChatPanel } from '../model/useChatPanel';
@@ -38,7 +38,7 @@ export function ChatPage() {
               onClick={panel.toggleOpen}
               aria-label="Открыть AI чат"
             >
-              <MessageOutlined />
+              <CategoryChatOutline aria-hidden="true" />
             </FloatingButton>
           </div>
         )}

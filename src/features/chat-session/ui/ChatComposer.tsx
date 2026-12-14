@@ -1,5 +1,4 @@
 import { Button, TextArea } from '@admiral-ds/react-ui';
-import { SendOutlined } from '@ant-design/icons';
 import { ComposerPrimitive } from '@assistant-ui/react';
 import './chatComposer.css';
 
@@ -20,7 +19,6 @@ export function ChatComposer({ isSending }: { isSending: boolean }) {
           appearance="primary"
           dimension="m"
           className="chat-widget-send"
-          iconEnd={<SendOutlined />}
           loading={isSending}
         >
           Отправить

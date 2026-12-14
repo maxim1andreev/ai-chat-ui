@@ -1,5 +1,5 @@
+import { ServicePlusOutline } from '@admiral-ds/icons';
 import { Button, T } from '@admiral-ds/react-ui';
-import { PlusOutlined } from '@ant-design/icons';
 import { getChatPreview, type ChatState } from '../../../entities/chat';
 
 type ChatHistoryProps = {
@@ -22,7 +22,7 @@ export function ChatHistory({
       <Button
         appearance="secondary"
         dimension="m"
-        iconStart={<PlusOutlined />}
+        iconStart={<ServicePlusOutline aria-hidden="true" />}
         onClick={onCreateChat}
         loading={isCreatingChat}
       >

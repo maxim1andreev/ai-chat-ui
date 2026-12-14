@@ -1,10 +1,10 @@
-import { Button, T } from '@admiral-ds/react-ui';
 import {
-  CloseOutlined,
-  FullscreenExitOutlined,
-  FullscreenOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons';
+  ServiceCloseOutline,
+  SystemCloseFullscreenOutline,
+  SystemOpenInFullOutline,
+  SystemViewHistoryOutline,
+} from '@admiral-ds/icons';
+import { Button, T } from '@admiral-ds/react-ui';
 
 type ChatHeaderProps = {
   title?: string;
@@ -22,6 +22,7 @@ export function ChatHeader({
   onClose,
 }: ChatHeaderProps) {
   const expandLabel = isExpanded ? 'Восстановить размер чата' : 'Развернуть чат';
+  const ExpandIcon = isExpanded ? SystemCloseFullscreenOutline : SystemOpenInFullOutline;
 
   return (
     <header className="chat-widget-topbar">
@@ -38,7 +39,7 @@ export function ChatHeader({
         <Button
           appearance="tertiary"
           dimension="s"
-          iconStart={<UnorderedListOutlined />}
+          iconStart={<SystemViewHistoryOutline aria-hidden="true" />}
           onClick={onToggleHistory}
         >
           История
@@ -47,7 +48,7 @@ export function ChatHeader({
           appearance="tertiary"
           dimension="s"
           type="button"
-          iconStart={isExpanded ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+          iconStart={<ExpandIcon aria-hidden="true" />}
           aria-label={expandLabel}
           title={expandLabel}
           onClick={onToggleExpanded}
@@ -55,7 +56,7 @@ export function ChatHeader({
         <Button
           appearance="tertiary"
           dimension="s"
-          iconStart={<CloseOutlined />}
+          iconStart={<ServiceCloseOutline aria-hidden="true" />}
           onClick={onClose}
           aria-label="Свернуть чат"
         />
