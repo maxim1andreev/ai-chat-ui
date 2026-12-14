@@ -15,15 +15,12 @@ function ErrorNotice({ message }: { message: string }) {
   );
 }
 
-export function ChatConversation({ initError, error, isSending }: {
-  initError: string;
+export function ChatConversation({ error, isSending }: {
   error: string;
   isSending: boolean;
 }) {
   return (
     <ThreadPrimitive.Root className="chat-widget-conversation">
-      <ErrorNotice message={initError} />
-
       <ThreadPrimitive.Viewport
         className="chat-widget-messages"
         aria-live="polite"

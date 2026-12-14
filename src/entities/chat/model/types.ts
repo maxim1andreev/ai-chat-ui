@@ -14,31 +14,10 @@ export interface ChatToolCall {
   result?: unknown;
 }
 
-export interface ChatReply {
-  content: string;
-  toolCalls?: ChatToolCall[];
-}
-
-export interface ChatMessage extends ChatReply {
+export interface ChatMessage {
   id: string;
   role: ChatRole;
+  content: string;
+  toolCalls?: ChatToolCall[];
   table?: ChatTableData;
-}
-
-export interface ChatState {
-  id: string;
-  title: string;
-  messages: ChatMessage[];
-  isEntriesLoaded: boolean;
-  isSending: boolean;
-  error: string;
-  updatedAt: number;
-}
-
-export interface NormalizedChat {
-  id: string;
-  title: string;
-  messages: ChatMessage[];
-  isEntriesLoaded: boolean;
-  updatedAt: number;
 }

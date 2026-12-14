@@ -1,52 +1,37 @@
-# AI Chat UI (React + Vite)
+# AI Chat UI
 
-Плавающий чат-виджет для ИИ на React + Vite.
-
-## Структура фронтенда
-
-- `src/app` — корневой компонент, провайдеры темы и глобальные стили.
-- `src/pages/chat` — экран чата, история, состояние панели и перетаскивание кнопки.
-- `src/features/chat-session` — управление диалогами, отправка сообщений и интеграция с assistant-ui.
-- `src/entities/chat` — модель чата, API, отображение сообщений и таблиц.
-- `src/shared` — общие UI-компоненты.
+Плавающий чат-виджет на React и Vite для демо Langflow.
 
 ## Запуск
 
+В Langflow откройте нужный flow с компонентами Chat Input и Chat Output. Скопируйте его ID из URL или из раздела **Share → API access → v1**.
+
 ```bash
 npm install
+cp .env.example .env.local
+```
+
+Укажите `VITE_LANGFLOW_URL` и `VITE_LANGFLOW_FLOW_ID` в `.env.local`. Если сервер требует ключ, заполните `VITE_LANGFLOW_API_KEY` ключом локального демо. Он попадёт в клиентскую сборку и будет виден в браузере.
+
+Браузер обращается напрямую к Langflow. Если на сервере ограничен CORS, добавьте адрес фронтенда в `LANGFLOW_CORS_ORIGINS` на стороне Langflow. Для локального запуска это обычно `http://localhost:5173`, для preview — `http://localhost:4173`. [Настройки Langflow](https://docs.langflow.org/api-keys-and-authentication#langflow_cors_)
+
+Запустите демо.
+
+```bash
 npm run dev
 ```
 
-## Сборка
+## Сборка для локального показа
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## API
+## Диалог
 
-Контракт API вынесен в отдельный файл:
+При загрузке страницы виджет создаёт один `session_id` и передаёт его в каждом сообщении. Сворачивание и повторное открытие виджета сохраняют диалог. Новая вкладка или перезагрузка страницы начинают новый диалог.
 
-- `docs/api.md`
+Чтобы flow учитывал предыдущие сообщения, настройте в нём память по `session_id`. Для чтения встроенной памяти Langflow используйте компонент Message History.
 
-Там описаны запросы:
-
-- `GET /chats?page=0&size=...` (список чатов)
-- `POST /chats` (создание чата)
-- `GET /chats/:chatId` (получение истории чата)
-- `POST /chats/:chatId/entries/stream` (стримовая отправка сообщения)
-
-## Переменные окружения
-
-Скопируй `.env.example` в `.env` при необходимости:
-
-```bash
-VITE_API_BASE_URL=http://localhost:20010
-VITE_CHATS_PAGE_SIZE=20
-VITE_USE_MOCK_CHAT=false
-```
-
-`VITE_USE_MOCK_CHAT=true` включает мок-ответы без реального backend API.
-Если переменная не задана, в dev-режиме (`npm run dev`) мок включен по умолчанию.
-Для работы с реальным API установи `VITE_USE_MOCK_CHAT=false`.
+[Контракт API](docs/api.md)

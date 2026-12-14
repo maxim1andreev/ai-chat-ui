@@ -1,6 +1,6 @@
 # Mock Chat Server
 
-Node.js + Express mock backend for the chat UI DTO.
+Node.js + Express mock backend for the original chat API. The Langflow demo uses the setup in the [project README](../README.md).
 
 ## Run
 
@@ -38,7 +38,7 @@ and returns:
 
 ## Demo prompts
 
-These prompts stream `render_spec` tool input in the AI SDK UI Message Stream format. The assistant-ui components render as the data arrives, and chat history stores the tool invocation for replay.
+These prompts stream `render_spec` tool input in the AI SDK UI Message Stream format.
 
 - `Покажи таблицу продаж за первый квартал` shows orders and revenue by month.
 - `Покажи график выручки за первый квартал` shows a bar chart of monthly revenue in thousands of rubles.
@@ -49,12 +49,3 @@ Send one of these messages to validate Markdown rendering:
 - `table`
 - `code`
 - `list`
-
-## Local env
-
-Run the frontend with these settings to send prompts to the mock server.
-
-```bash
-VITE_API_BASE_URL=http://localhost:20010
-VITE_USE_MOCK_CHAT=false
-```

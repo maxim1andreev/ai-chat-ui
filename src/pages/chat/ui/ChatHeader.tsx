@@ -2,22 +2,17 @@ import {
   ServiceCloseOutline,
   SystemCloseFullscreenOutline,
   SystemOpenInFullOutline,
-  SystemViewHistoryOutline,
 } from '@admiral-ds/icons';
 import { Button, T } from '@admiral-ds/react-ui';
 
 type ChatHeaderProps = {
-  title?: string;
   isExpanded: boolean;
-  onToggleHistory: () => void;
   onToggleExpanded: () => void;
   onClose: () => void;
 };
 
 export function ChatHeader({
-  title,
   isExpanded,
-  onToggleHistory,
   onToggleExpanded,
   onClose,
 }: ChatHeaderProps) {
@@ -26,24 +21,11 @@ export function ChatHeader({
 
   return (
     <header className="chat-widget-topbar">
-      <div className="chat-widget-heading">
-        <T as="span" font="Button/Button 2">
-          AI Chat
-        </T>
-        <T as="span" font="Caption/Caption 1">
-          {title || 'Диалог'}
-        </T>
-      </div>
+      <T as="span" font="Button/Button 2">
+        AI Chat
+      </T>
 
       <div className="chat-widget-controls">
-        <Button
-          appearance="tertiary"
-          dimension="s"
-          iconStart={<SystemViewHistoryOutline aria-hidden="true" />}
-          onClick={onToggleHistory}
-        >
-          История
-        </Button>
         <Button
           appearance="tertiary"
           dimension="s"
