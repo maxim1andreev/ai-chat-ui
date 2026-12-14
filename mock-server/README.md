@@ -36,9 +36,14 @@ and returns:
 }
 ```
 
-## Markdown test prompts
+## Demo prompts
 
-Send one of these messages to quickly validate markdown rendering in UI:
+These prompts stream `render_spec` tool input in the AI SDK UI Message Stream format. The assistant-ui components render as the data arrives, and chat history stores the tool invocation for replay.
+
+- `Покажи таблицу продаж за первый квартал` shows orders and revenue by month.
+- `Покажи график выручки за первый квартал` shows a bar chart of monthly revenue in thousands of rubles.
+
+Send one of these messages to validate Markdown rendering:
 
 - `markdown`
 - `table`
@@ -47,8 +52,9 @@ Send one of these messages to quickly validate markdown rendering in UI:
 
 ## Local env
 
-For testing voice dictation against the same mock server:
+Run the frontend with these settings to send prompts to the mock server.
 
 ```bash
-VITE_WHISPER_CPP_URL=http://localhost:20010
+VITE_API_BASE_URL=http://localhost:20010
+VITE_USE_MOCK_CHAT=false
 ```

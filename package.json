@@ -12,15 +12,19 @@
   "dependencies": {
     "@admiral-ds/react-ui": "^8.61.0",
     "@ant-design/icons": "^5",
-    "antd": "^5",
+    "@assistant-ui/generative-ui": "^0.0.14",
+    "@assistant-ui/react": "^0.15.40",
+    "generative-frame": "^0.0.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^9.0.1",
     "rehype-sanitize": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "styled-components": "^6.3.11"
+    "styled-components": "^6.3.11",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",

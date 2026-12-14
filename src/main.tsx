@@ -1,22 +1,9 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import {
-  DropdownProvider,
-  FontsVTBGroup,
-  LIGHT_THEME,
-} from '@admiral-ds/react-ui';
-import 'antd/dist/reset.css';
-import { ThemeProvider } from 'styled-components';
-import App from './App';
-import './index.css';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './app/App';
 
-ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-  <React.StrictMode>
-    <ThemeProvider theme={LIGHT_THEME}>
-      <DropdownProvider>
-        <FontsVTBGroup />
-        <App />
-      </DropdownProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );

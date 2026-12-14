@@ -102,3 +102,27 @@ data:{"uid":"...","name":"Test chat","createdAt":"...","entries":[...]}
 - `entryType: "ASSISTANT"` -> `role: "assistant"`
 - `chunk` отображаются в UI постепенно
 - после `final` фронт синхронизирует историю полным DTO чата
+
+### Поток `render_spec`
+
+Демо-промпты `Покажи таблицу продаж за первый квартал` и `Покажи график выручки за первый квартал` возвращают AI SDK UI Message Stream с заголовком `x-vercel-ai-ui-message-stream: v1`.
+
+```text
+data: {"type":"tool-input-start","toolCallId":"call_demo","toolName":"render_spec"}
+
+data: {"type":"tool-input-delta","toolCallId":"call_demo","inputTextDelta":"{\"title\":\""}
+```
+
+Дальнейшие `tool-input-delta` передают JSON-аргументы `render_spec`. Поле `patches` содержит по одной JSON Patch операции на строку. Виджет применяет операции по мере поступления.
+
+```jsonl
+{"op":"add","path":"/root","value":"sales"}
+{"op":"add","path":"/elements/sales","value":{"type":"Table","props":{"columns":[{"label":"Месяц"},{"label":"Заказы"}],"rows":[]}}}
+{"op":"add","path":"/elements/sales/props/rows/-","value":["Январь",120]}
+```
+
+Для графика патчи создают элемент `Chart` с `variant: "bar"` и добавляют точки с `label` и `value` в `props.data`. Значения в демо указаны в тысячах рублей.
+
+`tool-input-available` передаёт полные аргументы, `tool-output-available` — результат инструмента. Событие `data-chat` содержит актуальный DTO чата. Запись `ASSISTANT` хранит `toolCalls` с полями `toolCallId`, `toolName`, `argsText` и `result`.
+
+Форматы описаны в документации [AI SDK UI Message Stream](https://ai-sdk.dev/docs/ai-sdk-ui/stream-protocol), [render_spec](https://www.assistant-ui.com/generative-frame/docs/tools#render_spec) и [Table](https://www.assistant-ui.com/docs/tools/generative-ui-vocabulary#tables-and-facts).

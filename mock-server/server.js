@@ -38,8 +38,65 @@ function formatChatName(text) {
   return normalized.length > 42 ? `${normalized.slice(0, 42)}...` : normalized;
 }
 
-function generateAssistantReply(userText) {
+const quarterlySales = [
+  ['Январь', 120, 240000],
+  ['Февраль', 150, 315000],
+  ['Март', 180, 396000],
+];
+
+function createSpecEntry(title, operations) {
+  const patches = operations.map((patch) => JSON.stringify(patch)).join('\n') + '\n';
+  return {
+    ...createEntry('ASSISTANT', `${title}.`),
+    toolCalls: [{
+      toolCallId: `call_${crypto.randomUUID().replaceAll('-', '')}`,
+      toolName: 'render_spec',
+      argsText: JSON.stringify({ title, patches }),
+      result: { ok: true, title, version: 1, elementCount: 1, issues: [], feedback: [] },
+    }],
+  };
+}
+
+function generateAssistantEntry(userText) {
   const text = userText.toLowerCase();
+  if (text.includes('таблиц') && text.includes('продаж')) {
+    const rows = [...quarterlySales, ['Итого', 450, 951000]];
+    return createSpecEntry('Продажи за первый квартал', [
+      { op: 'add', path: '/root', value: 'sales' },
+      {
+        op: 'add', path: '/elements/sales', value: {
+          type: 'Table',
+          props: {
+            columns: [
+              { label: 'Месяц' },
+              { label: 'Заказы', format: { kind: 'number', decimals: 0 } },
+              { label: 'Выручка', format: { kind: 'currency', currency: 'RUB', decimals: 0 } },
+            ],
+            rows: [],
+          },
+        },
+      },
+      ...rows.map((row) => ({ op: 'add', path: '/elements/sales/props/rows/-', value: row })),
+    ]);
+  }
+  if (/(график|диаграмм|чарт)/.test(text) && /(выручк|продаж)/.test(text)) {
+    return createSpecEntry('Выручка за первый квартал, тыс. ₽', [
+      { op: 'add', path: '/root', value: 'revenue' },
+      {
+        op: 'add', path: '/elements/revenue', value: {
+          type: 'Chart',
+          props: { variant: 'bar', showAxis: true, data: [] },
+        },
+      },
+      ...quarterlySales.map(([label, , revenue]) => ({
+        op: 'add', path: '/elements/revenue/props/data/-', value: { label, value: revenue / 1000 },
+      })),
+    ]);
+  }
+  return createEntry('ASSISTANT', generateAssistantReply(text));
+}
+
+function generateAssistantReply(text) {
   if (text.includes('markdown') || text.includes('md')) {
     return `### Пример Markdown
 
@@ -87,6 +144,30 @@ console.log(sum(2, 3));
     return 'Для Qwen лучше держать system prompt на backend и логировать входные messages.';
   }
   return 'Принято. Могу продолжить и расписать это более подробно по шагам.';
+}
+
+function sendUiEvent(res, event) {
+  res.write(`data: ${JSON.stringify(event)}\n\n`);
+}
+
+async function streamSpecReply(res, assistant, call) {
+  sendUiEvent(res, { type: 'start', messageId: assistant.uid });
+  sendUiEvent(res, { type: 'text-start', id: assistant.uid });
+  sendUiEvent(res, { type: 'text-delta', id: assistant.uid, delta: assistant.message });
+  sendUiEvent(res, { type: 'text-end', id: assistant.uid });
+
+  const { toolCallId, toolName, argsText, result } = call;
+  sendUiEvent(res, { type: 'tool-input-start', toolCallId, toolName });
+
+  const titlePrefix = '{"title":"';
+  const deltas = [titlePrefix, ...(argsText.slice(titlePrefix.length).match(/.{1,32}/gu) ?? [])];
+  for (const inputTextDelta of deltas) {
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    sendUiEvent(res, { type: 'tool-input-delta', toolCallId, inputTextDelta });
+  }
+
+  sendUiEvent(res, { type: 'tool-input-available', toolCallId, toolName, input: JSON.parse(argsText) });
+  sendUiEvent(res, { type: 'tool-output-available', toolCallId, output: result });
 }
 
 function generateTranscription(fileName = '') {
@@ -207,7 +288,7 @@ app.post('/chats/:chatUid/entries', async (req, res) => {
     setTimeout(resolve, 900);
   });
 
-  chat.entries.push(createEntry('ASSISTANT', generateAssistantReply(userMessage)));
+  chat.entries.push(generateAssistantEntry(userMessage));
 
   res.json(chat);
 });
@@ -231,18 +312,28 @@ app.post('/chats/:chatUid/entries/stream', async (req, res) => {
   if (chat.name === 'Новый чат') {
     chat.name = formatChatName(userMessage);
   }
-  const assistantReply = generateAssistantReply(userMessage);
-
+  const assistantEntry = generateAssistantEntry(userMessage);
+  const toolCall = assistantEntry.toolCalls?.[0];
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
+  if (toolCall) res.setHeader('x-vercel-ai-ui-message-stream', 'v1');
   res.flushHeaders();
 
   await new Promise((resolve) => {
     setTimeout(resolve, 600);
   });
 
-  const units = Array.from(assistantReply);
+  if (toolCall) {
+    await streamSpecReply(res, assistantEntry, toolCall);
+    chat.entries.push(assistantEntry);
+    sendUiEvent(res, { type: 'data-chat', data: chat, transient: true });
+    sendUiEvent(res, { type: 'finish', finishReason: 'stop' });
+    res.end('data: [DONE]\n\n');
+    return;
+  }
+
+  const units = Array.from(assistantEntry.message);
   const chunks = [];
   for (let i = 0; i < units.length; i += 4) {
     chunks.push(units.slice(i, i + 4).join(''));
@@ -254,7 +345,7 @@ app.post('/chats/:chatUid/entries/stream', async (req, res) => {
     await new Promise((resolve) => setTimeout(resolve, 120));
   }
 
-  chat.entries.push(createEntry('ASSISTANT', assistantReply));
+  chat.entries.push(assistantEntry);
   res.write('event:final\n');
   res.write(`data:${JSON.stringify(chat)}\n\n`);
   res.end();

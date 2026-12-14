@@ -1,0 +1,9 @@
+.chat-widget-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-widget-send {
+  align-self: flex-end;
+}

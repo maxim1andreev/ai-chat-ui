@@ -1,0 +1,63 @@
+.aui-design-table-scroll {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+}
+
+:is(.aui-design-table, [data-aui='table']) {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid rgb(15 23 42 / 10%);
+  caption-side: bottom;
+  font-size: 0.875rem;
+}
+
+:is(.aui-design-table, [data-aui='table']) tr {
+  border-bottom: 1px solid rgb(15 23 42 / 10%);
+}
+
+.aui-design-table tfoot {
+  font-weight: 500;
+}
+
+:is(.aui-design-table, [data-aui='table']) :is(th, td) {
+  padding-inline: 0.75rem;
+}
+
+:is(.aui-design-table, [data-aui='table']) :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+:is(.aui-design-table, [data-aui='table']) :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+:is(.aui-design-table, [data-aui='table']) th,
+.aui-design-table caption {
+  color: #475569;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.025em;
+  text-align: start;
+}
+
+:is(.aui-design-table, [data-aui='table']) th {
+  height: 2.25rem;
+  font-weight: 500;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+:is(.aui-design-table, [data-aui='table']) td {
+  padding-block: 0.625rem;
+  line-height: 1.625;
+  vertical-align: top;
+}
+
+.aui-design-table caption {
+  margin-top: 0.75rem;
+}
+
+[data-aui='table'] [data-aui-align='end'] {
+  text-align: end;
+}
