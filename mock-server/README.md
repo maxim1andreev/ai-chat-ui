@@ -12,6 +12,18 @@ npm start
 
 Server starts on `http://localhost:20010`.
 
+## Проверка ответа Langflow без стриминга
+
+`POST /api/v1/run/mock-render-spec?stream=false` возвращает готовое сообщение с SQL и JSON-блоком. Текст продублирован в двух полях ответа для проверки дедупликации.
+
+При запущенном mock server выполните из корня проекта:
+
+```bash
+VITE_LANGFLOW_URL=http://localhost:20010 VITE_LANGFLOW_FLOW_ID=mock-render-spec VITE_LANGFLOW_API_KEY='' npm run dev
+```
+
+Отправьте в чате «Покажи доходы клиентов по месяцам». Виджет должен показать число строк, SQL, один график и одну таблицу. Исходный JSON-блок скрывается.
+
 ## Endpoints
 
 - `GET /chats?page=0&size=3`

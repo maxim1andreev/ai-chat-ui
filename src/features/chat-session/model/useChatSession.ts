@@ -31,8 +31,7 @@ export function useChatSession() {
     setError('');
 
     try {
-      const reply = await sendMessageRequest(sessionId, text);
-      const assistantMessage = createMessage('assistant', reply);
+      const assistantMessage = await sendMessageRequest(sessionId, text);
       setMessages((current) => [...current, assistantMessage]);
     } catch (requestError) {
       const detail = requestError instanceof Error ? requestError.message : 'Неизвестная ошибка';

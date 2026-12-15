@@ -374,6 +374,91 @@ app.post('/inference', upload.single('file'), async (req, res) => {
   });
 });
 
+app.post('/api/v1/run/mock-render-spec', (req, res) => {
+  if (req.query.stream !== undefined && req.query.stream !== 'false') {
+    return res.status(400).json({ detail: 'Use stream=false for this mock flow.' });
+  }
+
+  const title = 'Доходы клиентов по месяцам';
+  const rows = [
+    ['2025-01', 6420.5],
+    ['2025-02', 7015],
+    ['2025-03', 8437.2],
+    ['2025-04', 7920.8],
+    ['2025-05', 9164.45],
+    ['2025-06', 9782],
+    ['2025-07', 8660.9],
+    ['2025-08', 8215.35],
+    ['2025-09', 10248.6],
+    ['2025-10', 11465],
+    ['2025-11', 10840.75],
+    ['2025-12', 8531.2],
+    ['2026-01', 7350],
+    ['2026-02', 8244.7],
+    ['2026-03', 9768.25],
+    ['2026-04', 10480.6],
+    ['2026-05', 11320],
+    ['2026-06', 12756.9],
+    ['2026-07', 10415.4],
+    ['2026-08', 9685.15],
+    ['2026-09', 11942.8],
+    ['2026-10', 13560.5],
+    ['2026-11', 10332],
+    ['2026-12', 6905.7],
+  ];
+  const specs = {
+    title,
+    spec: {
+      root: 'result',
+      elements: {
+        result: {
+          type: 'Chart',
+          props: {
+            variant: 'line',
+            showAxis: true,
+            data: rows.map(([label, value]) => ({ label, value })),
+          },
+        },
+      },
+    },
+    table: {
+      title,
+      spec: {
+        root: 'result',
+        elements: {
+          result: {
+            type: 'Table',
+            props: { columns: [{ label: 'month' }, { label: 'total' }], rows },
+          },
+        },
+      },
+    },
+  };
+  const text = [
+    `Строк в результате — ${rows.length}.`,
+    '',
+    '```sql',
+    'SELECT substr(date, 1, 7) AS month, ROUND(SUM(income), 2) AS total',
+    'FROM client_income GROUP BY month ORDER BY month',
+    '```',
+    '',
+    '```json',
+    JSON.stringify(specs, null, 2),
+    '```',
+  ].join('\n');
+
+  res.json({
+    session_id: req.body?.session_id,
+    outputs: [{
+      inputs: { input_value: req.body?.input_value },
+      outputs: [{
+        results: { message: { text, sender: 'Machine' } },
+        outputs: { message: { message: text, type: 'message' } },
+      }],
+    }],
+  });
+});
+
 app.listen(port, () => {
   // eslint-disable-next-line no-console
   console.log(`Mock chat server is running at http://localhost:${port}`);

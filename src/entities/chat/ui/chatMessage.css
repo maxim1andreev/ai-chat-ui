@@ -137,6 +137,40 @@
   overflow-x: auto;
 }
 
+.chat-widget-render-spec {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid #dbe6f3;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.chat-widget-render-spec:not(:has(> [data-gf-spec])) {
+  display: none;
+}
+
+.chat-widget-markdown > :not(.chat-widget-render-spec) + .chat-widget-render-spec,
+.chat-widget-render-spec:has(> [data-gf-spec]) ~ .chat-widget-render-spec {
+  margin-block-start: 1rem;
+}
+
+.chat-widget-render-spec-title {
+  margin: 0 0 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.chat-widget-spec-table [data-aui='table'],
+.chat-widget-spec-table [data-aui='table'] th {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.chat-widget-spec-table [data-aui='table'] td {
+  font-weight: 400;
+}
+
 @media (max-width: 640px) {
   .chat-widget-bubble-user {
     max-width: 96%;
