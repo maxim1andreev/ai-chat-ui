@@ -71,7 +71,7 @@
   margin-block: 0.75rem 0.25rem;
 }
 
-.chat-widget-markdown [data-aui='chart'] {
+.chat-widget-markdown svg[data-aui='chart'] {
   display: block;
   width: 100%;
   height: clamp(100px, 30vw, 150px);
@@ -169,6 +169,44 @@
 
 .chat-widget-spec-table [data-aui='table'] td {
   font-weight: 400;
+}
+
+.chat-widget-donut {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0;
+}
+
+.chat-widget-donut-ring {
+  width: min(100%, 10rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  mask-image: radial-gradient(circle closest-side, transparent 60%, #000 61%);
+}
+
+.chat-widget-markdown .chat-widget-donut-legend {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.chat-widget-donut-legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-widget-donut-swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
 }
 
 @media (max-width: 640px) {

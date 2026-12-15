@@ -379,8 +379,10 @@ app.post('/api/v1/run/mock-render-spec', (req, res) => {
     return res.status(400).json({ detail: 'Use stream=false for this mock flow.' });
   }
 
+  const prompt = typeof req.body?.input_value === 'string' ? req.body.input_value : '';
+  const variant = /\bdonut\b|кольцев/i.test(prompt) ? 'donut' : /\bbar\b|столбчат/i.test(prompt) ? 'bar' : 'line';
   const title = 'Доходы клиентов по месяцам';
-  const rows = [
+  const monthlyRows = [
     ['2025-01', 6420.5],
     ['2025-02', 7015],
     ['2025-03', 8437.2],
@@ -406,6 +408,8 @@ app.post('/api/v1/run/mock-render-spec', (req, res) => {
     ['2026-11', 10332],
     ['2026-12', 6905.7],
   ];
+  const rows = variant === 'donut' ? monthlyRows.slice(-6) : monthlyRows;
+  const dateFilter = variant === 'donut' ? ` WHERE date >= '${rows[0][0]}-01'` : '';
   const specs = {
     title,
     spec: {
@@ -414,8 +418,8 @@ app.post('/api/v1/run/mock-render-spec', (req, res) => {
         result: {
           type: 'Chart',
           props: {
-            variant: 'line',
-            showAxis: true,
+            variant,
+            showAxis: variant !== 'donut',
             data: rows.map(([label, value]) => ({ label, value })),
           },
         },
@@ -439,7 +443,7 @@ app.post('/api/v1/run/mock-render-spec', (req, res) => {
     '',
     '```sql',
     'SELECT substr(date, 1, 7) AS month, ROUND(SUM(income), 2) AS total',
-    'FROM client_income GROUP BY month ORDER BY month',
+    `FROM client_income${dateFilter} GROUP BY month ORDER BY month`,
     '```',
     '',
     '```json',
